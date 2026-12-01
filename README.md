@@ -1,1 +1,1 @@
-AOC 2018 solutions in rust
+AOC 2026 solutions in rust
