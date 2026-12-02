@@ -1,57 +1,54 @@
 // Day 1 of advent of code in rust
 
+use aoc_rust::read_input;
 use std::collections::HashMap;
 
-use aoc_rust::read_input;
+type Frequency = (usize, i64);
 
 fn main() {
     let input = read_input(1);
-
-    let part1 = solve_part1(&input);
-    let part2 = solve_part2(&input);
-
-    println!("Part 1: {part1}");
-    println!("Part 2: {part2}");
+    let frequencies = ranked_frequencies(&input);
+    println!("Part 1: {}", solve_part1(&frequencies));
+    println!("Part 2: {}", solve_part2(&frequencies));
 }
 
-fn solve_part1(input: &str) -> i32 {
-    let lines = input.lines();
-    let mut freq_map: HashMap<&str, i32> = HashMap::new();
-    for line in lines.into_iter() {
-        *freq_map.entry(line).or_insert(0) += 1;
+fn ranked_frequencies(input: &str) -> Vec<Frequency> {
+    let mut counts: HashMap<i64, usize> = HashMap::new();
+
+    for line in input.lines() {
+        let value: i64 = line
+            .parse()
+            .unwrap_or_else(|_| panic!("Expected an integer, got {line:?}"));
+
+        *counts.entry(value).or_default() += 1;
     }
-    let mut items: Vec<(i32, &str)> = Vec::new();
-    for (key, value) in &freq_map {
-        items.push((*value, key));
-    }
-    items.sort();
-    let mut product = 1;
-    let last_3 = &items[items.len() - 3..];
-    for i in 0..=2 {
-        let factor: i32 = last_3[i].1.parse().unwrap();
-        product *= factor
-    }
-    // println!("{:?}", items);
-    product
+    let mut frequencies: Vec<Frequency> = counts
+        .into_iter()
+        .map(|(value, count)| (count, value))
+        .collect();
+    frequencies.sort_unstable();
+    frequencies
 }
 
-fn solve_part2(input: &str) -> i32 {
-    let lines = input.lines();
-    let mut freq_map: HashMap<&str, i32> = HashMap::new();
-    for line in lines.into_iter() {
-        *freq_map.entry(line).or_insert(0) += 1;
-    }
-    let mut items: Vec<(i32, &str)> = Vec::new();
-    for (key, value) in &freq_map {
-        items.push((*value, key));
-    }
-    items.sort();
-    let mut product = 1;
-    let last_3 = &items[..3];
-    for i in 0..=2 {
-        let factor: i32 = last_3[i].1.parse().unwrap();
-        product *= factor
-    }
-    println!("{:?}", items);
-    product
+fn solve_part1(frequencies: &[Frequency]) -> i64 {
+    require_at_least_three(frequencies);
+
+    product_of_values(&frequencies[frequencies.len() - 3..])
+}
+
+fn solve_part2(frequencies: &[Frequency]) -> i64 {
+    require_at_least_three(frequencies);
+
+    product_of_values(&frequencies[..3])
+}
+
+fn product_of_values(frequencies: &[Frequency]) -> i64 {
+    frequencies.iter().map(|&(_, value)| value).product()
+}
+
+fn require_at_least_three(frequencies: &[Frequency]) {
+    assert!(
+        frequencies.len() >= 3,
+        "Expected at least three distinct numbers"
+    );
 }
