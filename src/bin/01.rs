@@ -1,10 +1,11 @@
 // Day 1 of advent of code in rust
 
 use std::collections::HashMap;
-use std::fs;
+
+use aoc_rust::read_input;
 
 fn main() {
-    let input = fs::read_to_string("input/1.txt").expect("Failed to read input");
+    let input = read_input(1);
 
     let part1 = solve_part1(&input);
     let part2 = solve_part2(&input);

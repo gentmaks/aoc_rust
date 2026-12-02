@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-for day in {1..25}; do
-    printf '// Day %s of advent of code in rust\n' "$day" > "${day}.rs"
-done
+echo "create_days.sh has been replaced by scripts/new_day.sh." >&2
+echo "Usage: ./scripts/new_day.sh <day>" >&2
+exit 2

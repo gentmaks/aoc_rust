@@ -2,21 +2,23 @@
 set -euo pipefail
 
 if [[ $# -ne 1 ]]; then
-    echo "Usage: ./run <file.rs>" >&2
+    echo "Usage: ./scripts/run.sh <day>" >&2
     exit 2
 fi
 
-source_file=$1
-if [[ $source_file != *.rs ]]; then
-    echo "Expected a Rust source file ending in .rs: $source_file" >&2
+day_input=$1
+if ! [[ $day_input =~ ^([1-9]|1[0-9]|2[0-5])$ ]]; then
+    echo "Day must be an integer from 1 through 25: $day_input" >&2
     exit 2
 fi
-if [[ ! -f $source_file ]]; then
-    echo "File not found: $source_file" >&2
+
+day=$(printf '%02d' "$day_input")
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+binary="$repo_root/src/bin/$day.rs"
+if [[ ! -f $binary ]]; then
+    echo "Solution not found: $binary" >&2
     exit 1
 fi
 
-executable=${source_file##*/}
-executable=${executable%.rs}
-rustc "$source_file" -o "$executable"
-exec "./$executable"
+cd "$repo_root"
+exec cargo run --quiet --bin "$day"
