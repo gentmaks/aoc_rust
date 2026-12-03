@@ -1,18 +1,12 @@
 // Day 3 of advent of code in rust
 
 use aoc_rust::read_input;
-use std::cmp::max;
 use std::collections::BTreeSet;
 
 #[derive(Eq, Hash, PartialEq, Debug, Ord, PartialOrd)]
 struct Coord {
     row: usize,
     col: usize,
-}
-
-struct Dim {
-    row_count: usize,
-    col_count: usize,
 }
 
 fn main() {
@@ -73,10 +67,7 @@ fn solve_part2(input: &str) -> i64 {
     // opting for BTreeSet since we need ordered keys
     let mut trees: BTreeSet<Coord> = BTreeSet::new();
     // Step 1: Store all coords in a hashset for fast lookup
-    let mut max_row: usize = 0;
-    let mut max_col: usize = 0;
     for (line_no, line) in input.lines().enumerate() {
-        max_row = max(max_row, line_no);
         for (col_no, ch) in line.chars().enumerate() {
             if ch == '#' {
                 trees.insert(Coord {
@@ -84,106 +75,57 @@ fn solve_part2(input: &str) -> i64 {
                     col: col_no,
                 });
             }
-            max_col = max(max_col, col_no);
         }
     }
-
-    let dimensions = Dim {
-        row_count: max_row,
-        col_count: max_col,
-    };
 
     let mut iter = trees.iter();
     let mut count = 0_i64;
 
     while let Some(p1) = iter.next() {
         for p2 in iter.clone() {
-            // Ensure p1 is above p2.
-            let (p1, p2) = if p1.row < p2.row { (p1, p2) } else { (p2, p1) };
-
-            // Ensure p1 is strictly above and to the left of p2.
-            if p1.row >= p2.row || p1.col >= p2.col {
-                continue;
-            }
-
-            if !check_corners_square(p1, p2) {
-                continue;
-            }
-
-            let top_left = p1;
-            let bottom_right = p2;
-
-            let top_right = Coord {
-                row: p1.row,
-                col: p2.col,
-            };
-
-            let bottom_left = Coord {
-                row: p2.row,
-                col: p1.col,
-            };
-
-            if trees.contains(&top_right) && trees.contains(&bottom_left) {
-                count += check_all_rotations(
-                    top_left,
-                    &top_right,
-                    &bottom_left,
-                    bottom_right,
-                    &dimensions,
-                    &trees,
-                ) + 1;
+            if check_rotated_square(p1, p2, &trees) {
+                count += 1;
             }
         }
     }
-
-    count
+    count / 2
 }
 
 // Api for part 2
-fn check_all_rotations(
-    top_left: &Coord,
-    top_right: &Coord,
-    bottom_left: &Coord,
-    bottom_right: &Coord,
-    dimensions: &Dim,
-    trees: &BTreeSet<Coord>,
-) -> i64 {
-    let mut internal_cntr = 0_i64;
-    let side_length = top_right.col - top_left.col;
+fn check_rotated_square(p1: &Coord, p2: &Coord, trees: &BTreeSet<Coord>) -> bool {
+    let r1 = p1.row as i64;
+    let c1 = p1.col as i64;
+    let r2 = p2.row as i64;
+    let c2 = p2.col as i64;
 
-    for offset in 1..side_length {
-        let check_tl = Coord {
-            row: top_left.row,
-            col: top_left.col + offset,
-        };
+    let dr = r2 - r1;
+    let dc = c2 - c1;
 
-        let check_tr = Coord {
-            row: top_right.row + offset,
-            col: top_right.col,
-        };
+    let r3 = r1 + r2 + dc;
+    let c3 = c1 + c2 - dr;
 
-        let check_bl = Coord {
-            row: bottom_left.row - offset,
-            col: bottom_left.col,
-        };
+    let r4 = r1 + r2 - dc;
+    let c4 = c1 + c2 + dr;
 
-        let check_br = Coord {
-            row: bottom_right.row,
-            col: bottom_right.col - offset,
-        };
-
-        if check_tl.col >= dimensions.col_count || check_tr.row >= dimensions.row_count {
-            break;
-        }
-
-        if trees.contains(&check_tl)
-            && trees.contains(&check_tr)
-            && trees.contains(&check_bl)
-            && trees.contains(&check_br)
-        {
-            internal_cntr += 1;
-        }
+    // Checking that the calculated coordinates are integers.
+    if r3 % 2 != 0 || c3 % 2 != 0 || r4 % 2 != 0 || c4 % 2 != 0 {
+        return false;
     }
 
-    internal_cntr
+    // Preventing negative coordinates from being cast to usize.
+    if r3 < 0 || c3 < 0 || r4 < 0 || c4 < 0 {
+        return false;
+    }
+
+    let p3 = Coord {
+        row: (r3 / 2) as usize,
+        col: (c3 / 2) as usize,
+    };
+
+    let p4 = Coord {
+        row: (r4 / 2) as usize,
+        col: (c4 / 2) as usize,
+    };
+
+    trees.contains(&p3) && trees.contains(&p4)
 }
