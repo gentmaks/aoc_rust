@@ -88,16 +88,15 @@ fn main() {
         Action::new(ActionType::Multiply, vec![9]),
     ];
 
-    let permutations = generate_permutations(&actions);
-    let part1 = solve_part1(permutations);
+    let part1 = solve_part1(&actions);
     let part2 = solve_part2(&actions);
 
     println!("Answer to part 1 is {part1}");
     println!("Answer to part 2 is {part2}");
 }
 
-fn solve_part1(permutations: Vec<Vec<Action>>) -> i64 {
-    let results: HashSet<i64> = permutations
+fn solve_part1(actions: &[Action]) -> i64 {
+    let results: HashSet<i64> = generate_permutations(actions)
         .into_iter()
         .map(|permutation| {
             permutation
