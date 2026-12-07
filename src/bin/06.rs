@@ -4,7 +4,7 @@ use aoc_rust::read_input;
 use std::collections::HashMap;
 use std::collections::VecDeque;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 struct Coord {
     x: i64,
     y: i64,
@@ -16,7 +16,7 @@ fn main() {
     let part2 = solve_part2(&input);
 
     println!("Part 1: {part1}");
-    println!("Part 2: ({}, {})", part2.x, part2.y);
+    println!("Part 2: {part2:?}")
 }
 
 fn solve_part1(input: &str) -> i64 {
