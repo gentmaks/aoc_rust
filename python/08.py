@@ -3,6 +3,7 @@ Gent Maksutaj
 Day 8 in python
 """
 
+import math
 import sys
 
 
@@ -32,8 +33,27 @@ def solve1(reqs: list[str]) -> str:
     return "".join(seed[start - 1 : start + length - 1])
 
 
+def letter_at(seed: str, position: int) -> str:
+    while position >= len(seed):
+        distance_past_seed = position - len(seed)
+        completed_steps = (math.isqrt(8 * distance_past_seed + 1) - 1) // 2
+        completed_length = completed_steps * (completed_steps + 1) // 2
+        offset = distance_past_seed - completed_length
+
+        position = 2 * completed_steps - offset
+
+    return seed[position]
+
+
 def solve2(reqs: list[str]) -> str:
-    return "Not implemented"
+    seed = reqs[0].split()[-1]
+    start = int(reqs[1].split()[-1])
+    length = int(reqs[2].split()[-1])
+
+    start += 100_000_000_000_000
+    return "".join(
+        letter_at(seed, position) for position in range(start - 1, start - 1 + length)
+    )
 
 
 if __name__ == "__main__":
